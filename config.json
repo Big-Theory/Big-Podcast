@@ -1,0 +1,17 @@
+{
+ "rss": "",
+ "site": "https://big-theory.github.io/Big-Podcast/",
+ "english_name": "Big Theory Podcast",
+ "platforms": {
+  "Apple Podcasts": "",
+  "YouTube": "",
+  "Spotify": "",
+  "小宇宙": ""
+ },
+ "issues": "https://github.com/Big-Theory/Big-Podcast/issues/new?template=",
+ "music": {
+  "text": "开头和结尾的音乐，是 Nesrality 改编的",
+  "title": "肖邦《降 E 大调夜曲》",
+  "url": "https://pixabay.com/music/modern-classical-frederic-chopin-nocturne-in-eb-major-opus-9-2-classical-remix-95330/"
+ }
+}

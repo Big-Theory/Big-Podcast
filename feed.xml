@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Show name, description and cover only. Used while "rss" in config.json is empty; it holds no episodes. -->
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"><channel>
+<title>大理论播客</title><description>每天，都有大理论诞生。或许始于一个苹果，或许始于一次播客。</description><itunes:author>大理论俱乐部</itunes:author><itunes:image href="img/show.jpg"/>
+</channel></rss>

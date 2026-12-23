@@ -1,0 +1,30 @@
+# Big Theory Podcast (大理论播客)
+
+Every day, a big theory is born. Maybe from an apple, maybe from a podcast.
+
+Website: https://big-theory.github.io/Big-Podcast/
+
+## How it works
+
+Everything on the site comes from the podcast's RSS feed: show name, description, covers, episode titles, dates, audio, chapters and credits. No audio is stored in this repository.
+
+## Update the site
+
+After publishing a new episode, open **Actions → Build site from RSS → Run workflow**. The site updates in about a minute.
+
+## Settings
+
+`config.json` holds what the feed does not have:
+
+- `rss`: the feed address. While it is empty, the site shows no episodes, only the show details in `feed.xml`.
+- `platforms`: links to the show on Apple Podcasts, YouTube, Spotify and 小宇宙 (Xiaoyuzhou).
+- `issues`: where the feedback link goes. The form is in `.github/ISSUE_TEMPLATE/`.
+- `music`: the text and link in the listening guide.
+
+## Description format
+
+Lines that start with a timestamp, such as `(08:28) Title`, become chapters. Text above them is the introduction, and text below them is shown as credits.
+
+## Credits
+
+The Space Grotesk and Caveat Brush fonts are licensed under the SIL Open Font License. Platform icons are from Simple Icons, except the one for 小宇宙.

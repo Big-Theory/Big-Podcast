@@ -1,0 +1,9 @@
+audio/
+*.m4a
+*.mp3
+*.wav
+*.mp4
+/index.html
+/episodes/
+__pycache__/
+/guide/

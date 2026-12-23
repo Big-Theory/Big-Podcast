@@ -1,0 +1,11 @@
+name: 反馈意见
+description: 节目或网站有什么问题、建议，在这里说
+title: "反馈："
+body:
+  - type: markdown
+    attributes:
+      value: 这里的内容所有人都能看到，请不要写私人信息。
+  - type: textarea
+    id: feedback
+    attributes: { label: 你的意见, description: 如果说的是某一期，写上期号和时间会更好找，比如第 1 期 8:28 }
+    validations: { required: true }
