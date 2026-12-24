@@ -111,15 +111,15 @@ ERR = '音频没有加载出来，检查一下网络，再点一次播放。'
 def name(e): return e['title']
 
 # Chinese has no spaces, so browsers break lines anywhere, even inside a word. Mark the places between words instead.
-for w in ('下一步', '下一个', '哪一步', '大理论', '智能体'): jieba.add_word(w, 10 ** 6)
 def words(s):
     """Split text into the pieces a line may break between: words, with particles and punctuation kept attached."""
     out, glue = [], False
     for run in re.findall(r'[!-~]+|\s+|[^!-~\s]+', s):          # names such as GPT-6.3 stay whole
-        for w in jieba.cut(run, HMM=False) if '\u2e80' < run[0] else [run]:
+        cut = list(jieba.cut(run, HMM=False)) if '\u2e80' < run[0] else [run]
+        for w, then in zip(cut, cut[1:] + ['']):
             han = '\u4e00' <= w[0] <= '\u9fff'; lone = han and len(w) == 1; opens = w[-1] in '（「『《“‘([' or (w == '"' and bool(out) and out[-1].endswith(' '))
             fresh = not out or out[-1][-1] in '，。！？；：、'       # a clause starts here
-            ahead = opens or w in tuple('从到把被在向和与对给让用比是') or (lone and fresh)
+            ahead = opens or w in tuple('从到把被在向和与对给让用比是') or (lone and fresh) or (w in tuple('上下这那哪每') and then[:1] in tuple('一两几半')) or w in ('大', '小')
             if out and (glue or (not ahead and (lone or w.isspace() or not (han or w[0].isalnum() or w[0] in '@#')))): out[-1] += w
             else: out.append(w)
             glue = ahead
