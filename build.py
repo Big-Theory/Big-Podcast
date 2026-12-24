@@ -168,7 +168,7 @@ def guide():
 <p>听完有话想说，<a href="{E(CFG['issues'])}feedback.yml">来 GitHub 留言</a>。</p></article>""", False)
 
 def hand():
-    """The handwriting font of the player boxes, cut down to the characters they can show."""
+    """The handwriting font of the large player, cut down to the characters it can show."""
     from fontTools import subset
     from fontTools.ttLib import TTFont
     here = os.path.dirname(os.path.abspath(__file__)); f = TTFont(here + '/fonts/Xiaolai-GB2312.woff2')
