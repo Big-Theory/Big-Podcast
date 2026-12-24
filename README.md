@@ -30,3 +30,5 @@ Lines that start with a timestamp, such as `(08:28) Title`, become chapters. Tex
 The Space Grotesk, Caveat Brush and [Xiaolai](https://github.com/lxgw/kose-font) fonts are licensed under the SIL Open Font License. Platform icons are from Simple Icons, except the ones for 小宇宙 and 喜马拉雅.
 
 To build locally: `pip install pillow fonttools brotli jieba`, then `python3 build.py`. The build cuts Xiaolai down to the characters the player shows.
+
+Line breaks: Chinese text breaks between words, automatically. To choose the places yourself, type a zero-width space (U+200B) at each allowed break in the title or description when submitting the episode. A clause that contains one breaks only there.

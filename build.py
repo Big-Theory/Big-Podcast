@@ -124,10 +124,15 @@ def words(s):
             else: out.append(w)
             glue = ahead
     return out
+def pieces(s):
+    """A clause typed with zero-width spaces (U+200B) breaks exactly there; every other clause is split automatically."""
+    out = []
+    for c in re.findall(r'[^，。！？；：]+[，。！？；：]*|[，。！？；：]+', s) if '\u200b' in s else [s]: out += [x for x in c.split('\u200b') if x] if '\u200b' in c.strip('\u200b') else words(c.strip('\u200b'))
+    return out
 def seg(markup):
     """Put <wbr> between the words of every text in the markup."""
     markup = re.sub(r'(<time[^>]*>)([^<]*[\u4e00-\u9fff][^<]*)(</time>)', lambda m: m[1] + m[2].replace(' ', '\u00a0') + m[3], markup)   # dates stay on one line
-    return ''.join(x if x.startswith('<') or '\u00a0' in x else '<wbr>'.join(map(E, words(html.unescape(x)))) if re.search('[\u4e00-\u9fff]', x) else x for x in re.split(r'(<[^>]+>)', markup))
+    return ''.join(x if x.startswith('<') or '\u00a0' in x else '<wbr>'.join(map(E, pieces(html.unescape(x)))) if re.search('[\u4e00-\u9fff]', x) else x for x in re.split(r'(<[^>]+>)', markup))
 def heading(e): return ''.join(f'<span class="cl">{E(c)}</span>' for c in re.findall(r'[^，。！？；：]+[，。！？；：]*|[，。！？；：]+', name(e)))
 def day(e): y, m, d = e['date'].split('-'); return f'{y} 年 {int(m)} 月 {int(d)} 日'
 def meta(e): return f'<p class="meta"><span class="no">第 {e["n"]} 期 · </span>{fmt(e["seconds"])} · <time datetime="{e["date"]}">{day(e)}</time></p>'
@@ -150,7 +155,7 @@ def shell(r, url, title, desc, img, main, home):
 <main>{seg(main)}</main></div>
 <div class="bar" role="region" aria-label="正在播放"><button class="play" type="button" aria-label="播放">{PLAY}</button><div class="now"><b></b><span></span></div><input type="range" min="0" max="1" step="5" value="0" aria-label="播放进度"></div>
 <script src="{r}player.js?v={ver("player.js")}"></script></body></html>
-"""
+""".replace('\u200b', '')
 
 def item(e, r=''):
     play = f'<button class="go" type="button" data-n="{e["n"]}" data-src="{E(e["audio"])}" data-s="{e["seconds"]}" data-title="{E(name(e))}" aria-label="播放第 {e["n"]} 期">{PLAY}</button>' if e['audio'] else ''
