@@ -27,4 +27,6 @@ Lines that start with a timestamp, such as `(08:28) Title`, become chapters. Tex
 
 ## Credits
 
-The Space Grotesk and Caveat Brush fonts are licensed under the SIL Open Font License. Platform icons are from Simple Icons, except the ones for 小宇宙 and 喜马拉雅.
+The Space Grotesk, Caveat Brush and [Xiaolai](https://github.com/lxgw/kose-font) fonts are licensed under the SIL Open Font License. Platform icons are from Simple Icons, except the ones for 小宇宙 and 喜马拉雅.
+
+To build locally: `pip install pillow fonttools brotli`, then `python3 build.py`. The build cuts Xiaolai down to the characters the player shows.

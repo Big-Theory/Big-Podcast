@@ -10,7 +10,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - run: pip install --quiet pillow
+      - run: pip install --quiet pillow fonttools brotli
       - run: mkdir _site && cp -r img style.css player.js .nojekyll _site/ && python3 build.py config.json _site
       - uses: actions/upload-pages-artifact@v3
         with: { path: _site }

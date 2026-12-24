@@ -106,6 +106,7 @@ def curve(e):
             m = (x + nx) / 2; d += f'C{m:.1f} {y:.1f} {m:.1f} {ny:.1f} {nx:.1f} {ny:.1f}'; x, y = nx, ny
     return d
 
+ERR = '音频没有加载出来，检查一下网络，再点一次播放。'
 def name(e): return e['title']
 def day(e): y, m, d = e['date'].split('-'); return f'{y} 年 {int(m)} 月 {int(d)} 日'
 def meta(e): return f'<p class="meta"><span class="no">第 {e["n"]} 期 · </span>{fmt(e["seconds"])} · <time datetime="{e["date"]}">{day(e)}</time></p>'
@@ -148,7 +149,7 @@ def episode(e):
 <div class="curve">{svg('', 'id="curve" ')}{svg(' done', '')}<div class="apple" aria-hidden="true">{APPLE}</div><input type="range" min="0" max="{e['seconds']}" step="5" value="0" aria-label="播放进度"></div>
 <div class="time"><span id="at">0:00</span><b id="chap">{E(M[0][1])}</b><span>{fmt(e['seconds'])}</span></div>
 <div class="ctl">{B('rate', '播放速度', '1×')}{B('prev', '上一章', PREV)}{B('back', '后退 15 秒', BACK)}<button class="play" type="button" aria-label="播放">{PLAY}</button>{B('fwd', '前进 30 秒', FWD)}{B('next', '下一章', NEXT)}{B('share', '复制当前时间的链接', SHARE)}</div>
-<p class="err" role="alert" hidden>音频没有加载出来，检查一下网络，再点一次播放。</p></section>""" if on else '<p class="box soon">音频正在上架，很快就能在这里听。</p>'
+<p class="err" role="alert" hidden>{ERR}</p></section>""" if on else '<p class="box soon">音频正在上架，很快就能在这里听。</p>'
     i = EPS.index(e); near = [(x, t) for x, t in ((EPS[i - 1] if i else None, '下一期'), (EPS[i + 1] if i + 1 < len(EPS) else None, '上一期')) if x]
     more = '<nav class="near" aria-label="其他节目">' + ''.join(f'<a href="{r}episodes/{x["n"]}/"><small>{t}</small>{E(name(x))}</a>' for x, t in near) + '</nav>' if near else ''
     return shell(r, S['url'] + f"episodes/{e['n']}/", f"{name(e)} · {S['name']}", plain(' '.join(e['intro']))[:200] or e['title'], e['image'], f"""<article>{meta(e)}<h1 class="title">{E(name(e))}</h1>
@@ -166,8 +167,20 @@ def guide():
 <p>{E(m['text'])}<a href="{E(m['url'])}">{E(m['title'])}</a>。</p>
 <p>听完有话想说，<a href="{E(CFG['issues'])}feedback.yml">来 GitHub 留言</a>。</p></article>""", False)
 
+def hand():
+    """The handwriting font of the player boxes, cut down to the characters they can show."""
+    from fontTools import subset
+    from fontTools.ttLib import TTFont
+    here = os.path.dirname(os.path.abspath(__file__)); f = TTFont(here + '/fonts/Xiaolai-GB2312.woff2')
+    text = {c for e in EPS for c in name(e) + ''.join(x[1] for x in marks(e))} | set(open(here + '/player.js', encoding='utf-8').read() + ERR) | set(map(chr, range(32, 127)))
+    lost = sorted(c for c in text if ord(c) not in f.getBestCmap() and c.isprintable() and ord(c) > 0x2e7f)
+    if lost: print('not in the handwriting font:', ''.join(lost))
+    o = subset.Options(); o.hinting = False; s = subset.Subsetter(o); s.populate(unicodes=map(ord, text)); s.subset(f); f.flavor = 'woff2'
+    os.makedirs(D + '/img', exist_ok=True); f.save(D + '/img/hand.woff2'); print('img/hand.woff2', os.path.getsize(D + '/img/hand.woff2'))
+
 def write(p, s):
     os.makedirs(os.path.dirname(D + '/' + p) or D, exist_ok=True); open(D + '/' + p, 'w', encoding='utf-8').write(s); print(p, len(s))
 write('index.html', home()); write('guide/index.html', guide())
 for e in EPS: write(f"episodes/{e['n']}/index.html", episode(e))
 write('img/apple.svg', APPLE.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ').replace('var(--ink,#14150f)', '#14150f').replace('<g ', '<style>path[stroke="#14150f"]{stroke:#14150f}@media(prefers-color-scheme:dark){path[stroke="#14150f"]{stroke:#f6f3ea}}</style><g '))
+hand()
