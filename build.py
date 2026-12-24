@@ -115,7 +115,6 @@ def ver(name):
     return hashlib.sha1(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), name), 'rb').read()).hexdigest()[:8]
 
 def shell(r, url, title, desc, img, main, home):
-    N = 'h1' if home else 'p'
     links = ''.join(f'<li>{"<a href=" + chr(34) + E(u) + chr(34) + ">" if u else "<span>"}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="{IC[n]}"/></svg>{E(n)}{"</a>" if u else "</span>"}</li>' for n, u in sorted(S['platforms'], key=lambda x: not x[1]))
     rss = dict(S['platforms']).get('RSS'); feed = f'<link rel="alternate" type="application/rss+xml" title="{E(S["name"])}" href="{E(rss)}">' if rss else ''
     return f"""<!DOCTYPE html>
@@ -125,7 +124,7 @@ def shell(r, url, title, desc, img, main, home):
 <link rel="icon" href="{r}img/apple.svg" type="image/svg+xml"><link rel="stylesheet" href="{r}style.css?v={ver("style.css")}">
 <script>try{{var h=document.documentElement;h.dataset.theme=localStorage.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');h.dataset.view=localStorage.view||'list'}}catch(e){{}}</script></head>
 <body{"" if home else " class=compact"}><button id="theme" type="button" aria-label="切换深浅色"><i>{SUN}{MOON}</i></button><div class="page"><header class="side"><a href="{r or './'}"><img class="lt" src="{r}img/{S['image']}.jpg" width="720" height="720" loading="lazy" alt="{E(S['name'])}封面"><img class="dk" src="{r}img/show-dark.jpg" width="720" height="720" loading="lazy" alt="{E(S['name'])}封面"></a>
-<{N} class="name"><a href="{r or './'}">{E(S['name'])}</a></{N}><p class="en">{E(S['en'])}</p><p class="about">{E(S['about'])}</p><ul class="links">{links}</ul><p class="more"><a href="{r}guide/">收听指南</a></p></header>
+{f"<h1 class=vh>{E(S['name'])}</h1>" if home else ""}<p class="about">{E(S['about'])}</p><ul class="links">{links}</ul><p class="more"><a href="{r}guide/">收听指南</a></p></header>
 <main>{main}</main></div>
 <div class="bar" role="region" aria-label="正在播放"><button class="play" type="button" aria-label="播放">{PLAY}</button><div class="now"><b></b><span></span></div><input type="range" min="0" max="1" step="5" value="0" aria-label="播放进度"></div>
 <script src="{r}player.js?v={ver("player.js")}"></script></body></html>
