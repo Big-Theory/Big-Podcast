@@ -1,5 +1,6 @@
 """Build the site from the podcast's RSS feed: python3 build.py [config.json] [output folder]"""
-import datetime, email.utils, hashlib, html, io, json, math, os, random, re, sys, urllib.request, xml.etree.ElementTree as ET
+import datetime, email.utils, hashlib, html, io, json, logging, math, os, random, re, sys, urllib.request, xml.etree.ElementTree as ET
+import jieba; jieba.setLogLevel(logging.WARNING)
 HERE = os.path.dirname(os.path.abspath(__file__)); D = sys.argv[2] if len(sys.argv) > 2 else HERE
 CFG = json.load(open(sys.argv[1] if len(sys.argv) > 1 else HERE + '/config.json', encoding='utf-8')); IC = json.load(open(HERE + '/icons.json', encoding='utf-8')); E = html.escape
 IT = '{http://www.itunes.com/dtds/podcast-1.0.dtd}'; CN = datetime.timezone(datetime.timedelta(hours=8)); web = lambda u: bool(re.match(r'https?://', u or ''))
@@ -108,6 +109,26 @@ def curve(e):
 
 ERR = '音频没有加载出来，检查一下网络，再点一次播放。'
 def name(e): return e['title']
+
+# Chinese has no spaces, so browsers break lines anywhere, even inside a word. Mark the places between words instead.
+for w in ('下一步', '下一个', '哪一步', '大理论', '智能体'): jieba.add_word(w, 10 ** 6)
+def words(s):
+    """Split text into the pieces a line may break between: words, with particles and punctuation kept attached."""
+    out, glue = [], False
+    for run in re.findall(r'[!-~]+|\s+|[^!-~\s]+', s):          # names such as GPT-6.3 stay whole
+        for w in jieba.cut(run, HMM=False) if '\u2e80' < run[0] else [run]:
+            han = '\u4e00' <= w[0] <= '\u9fff'; lone = han and len(w) == 1; opens = w[-1] in '（「『《“‘([' or (w == '"' and bool(out) and out[-1].endswith(' '))
+            fresh = not out or out[-1][-1] in '，。！？；：、'       # a clause starts here
+            ahead = opens or w in tuple('从到把被在向和与对给让用比是') or (lone and fresh)
+            if out and (glue or (not ahead and (lone or w.isspace() or not (han or w[0].isalnum() or w[0] in '@#')))): out[-1] += w
+            else: out.append(w)
+            glue = ahead
+    return out
+def seg(markup):
+    """Put <wbr> between the words of every text in the markup."""
+    markup = re.sub(r'(<time[^>]*>)([^<]*[\u4e00-\u9fff][^<]*)(</time>)', lambda m: m[1] + m[2].replace(' ', '\u00a0') + m[3], markup)   # dates stay on one line
+    return ''.join(x if x.startswith('<') or '\u00a0' in x else '<wbr>'.join(map(E, words(html.unescape(x)))) if re.search('[\u4e00-\u9fff]', x) else x for x in re.split(r'(<[^>]+>)', markup))
+def heading(e): return ''.join(f'<span class="cl">{E(c)}</span>' for c in re.findall(r'[^，。！？；：]+[，。！？；：]*|[，。！？；：]+', name(e)))
 def day(e): y, m, d = e['date'].split('-'); return f'{y} 年 {int(m)} 月 {int(d)} 日'
 def meta(e): return f'<p class="meta"><span class="no">第 {e["n"]} 期 · </span>{fmt(e["seconds"])} · <time datetime="{e["date"]}">{day(e)}</time></p>'
 
@@ -125,15 +146,15 @@ def shell(r, url, title, desc, img, main, home):
 <link rel="icon" href="{r}img/apple.svg" type="image/svg+xml"><link rel="stylesheet" href="{r}style.css?v={ver("style.css")}">
 <script>try{{var h=document.documentElement;h.dataset.theme=localStorage.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');h.dataset.view=localStorage.view||'list'}}catch(e){{}}</script></head>
 <body{"" if home else " class=compact"}><button id="theme" type="button" aria-label="切换深浅色"><i>{SUN}{MOON}</i></button><div class="page"><header class="side"><a href="{r or './'}"><img class="lt" src="{r}img/{S['image']}.jpg" width="720" height="720" loading="lazy" alt="{E(S['name'])}封面"><img class="dk" src="{r}img/show-dark.jpg" width="720" height="720" loading="lazy" alt="{E(S['name'])}封面"></a>
-{f"<h1 class=vh>{E(S['name'])}</h1>" if home else ""}<p class="about">{E(S['about'])}</p><ul class="links">{links}</ul><p class="more"><a href="{r}guide/">收听指南</a></p></header>
-<main>{main}</main></div>
+{f"<h1 class=vh>{E(S['name'])}</h1>" if home else ""}<p class="about">{seg(E(S['about']))}</p><ul class="links">{links}</ul><p class="more"><a href="{r}guide/">收听指南</a></p></header>
+<main>{seg(main)}</main></div>
 <div class="bar" role="region" aria-label="正在播放"><button class="play" type="button" aria-label="播放">{PLAY}</button><div class="now"><b></b><span></span></div><input type="range" min="0" max="1" step="5" value="0" aria-label="播放进度"></div>
 <script src="{r}player.js?v={ver("player.js")}"></script></body></html>
 """
 
 def item(e, r=''):
     play = f'<button class="go" type="button" data-n="{e["n"]}" data-src="{E(e["audio"])}" data-s="{e["seconds"]}" data-title="{E(name(e))}" aria-label="播放第 {e["n"]} 期">{PLAY}</button>' if e['audio'] else ''
-    return f"""<li class="ep"><div class="art"><img src="{r}img/{e['image']}.jpg" width="720" height="720" alt="" loading="lazy">{play}</div><div class="tx">{meta(e)}<h2><a href="{r}episodes/{e['n']}/">{E(name(e))}</a></h2></div></li>"""
+    return f"""<li class="ep"><div class="art"><img src="{r}img/{e['image']}.jpg" width="720" height="720" alt="" loading="lazy">{play}</div><div class="tx">{meta(e)}<h2><a href="{r}episodes/{e['n']}/">{heading(e)}</a></h2></div></li>"""
 
 def home():
     return shell('', S['url'], f"{S['name']} · {S['en']}", S['about'], S['image'], (
@@ -152,7 +173,7 @@ def episode(e):
 <p class="err" role="alert" hidden>{ERR}</p></section>""" if on else '<p class="box soon">音频正在上架，很快就能在这里听。</p>'
     i = EPS.index(e); near = [(x, t) for x, t in ((EPS[i - 1] if i else None, '下一期'), (EPS[i + 1] if i + 1 < len(EPS) else None, '上一期')) if x]
     more = '<nav class="near" aria-label="其他节目">' + ''.join(f'<a href="{r}episodes/{x["n"]}/"><small>{t}</small>{E(name(x))}</a>' for x, t in near) + '</nav>' if near else ''
-    return shell(r, S['url'] + f"episodes/{e['n']}/", f"{name(e)} · {S['name']}", plain(' '.join(e['intro']))[:200] or e['title'], e['image'], f"""<article>{meta(e)}<h1 class="title">{E(name(e))}</h1>
+    return shell(r, S['url'] + f"episodes/{e['n']}/", f"{name(e)} · {S['name']}", plain(' '.join(e['intro']))[:200] or e['title'], e['image'], f"""<article>{meta(e)}<h1 class="title">{heading(e)}</h1>
 {player}
 {''.join(f'<p class="intro">{x}</p>' for x in e['intro'])}
 <div{'' if e['chapters'] else ' hidden'}><h2 class="h">章节</h2><ol class="ch">{ch}</ol></div>
