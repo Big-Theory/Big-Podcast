@@ -17,7 +17,7 @@ After publishing a new episode, open **Actions → Build site from RSS → Run w
 `config.json` holds what the feed does not have:
 
 - `rss`: the feed address. While it is empty, the site shows no episodes, only the show details in `feed.xml`.
-- `platforms`: links to the show on Apple Podcasts, YouTube, Spotify and 小宇宙 (Xiaoyuzhou).
+- `platforms`: links to the show on Apple Podcasts, YouTube, Spotify, 小宇宙 (Xiaoyuzhou) and 喜马拉雅 (Ximalaya).
 - `issues`: where the feedback link goes. The form is in `.github/ISSUE_TEMPLATE/`.
 - `music`: the text and link in the listening guide.
 
@@ -27,4 +27,4 @@ Lines that start with a timestamp, such as `(08:28) Title`, become chapters. Tex
 
 ## Credits
 
-The Space Grotesk and Caveat Brush fonts are licensed under the SIL Open Font License. Platform icons are from Simple Icons, except the one for 小宇宙.
+The Space Grotesk and Caveat Brush fonts are licensed under the SIL Open Font License. Platform icons are from Simple Icons, except the ones for 小宇宙 and 喜马拉雅.
